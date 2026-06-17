@@ -1,0 +1,61 @@
+ZENITH WEB READER (PWA) — HOW TO PUT IT ONLINE (free, ~15 minutes, one time)
+============================================================================
+
+WHAT THIS IS
+A web version of your Reader. Once it is online:
+ • You can send students a LINK that opens a sample inside YOUR reader (your look & feel).
+ • Students can tap "Install app" → it saves as an ICON on their phone/laptop.
+ • Works on Android AND iPhone (no app store needed).
+ • Reopening the icon shows their LAST notes — even offline — so a lost link is not a problem.
+
+WHAT'S IN THIS FOLDER
+ index.html      <- the reader (do not rename)
+ lib/            <- the engine (keep it)
+ manifest.json, sw.js, icon-192.png, icon-512.png  <- needed for the "install as icon"
+ samples/        <- PUT YOUR SAMPLE PDFs HERE (e.g. UPSC-History-Sample.pdf)
+ notes/          <- (optional) you can also put files here
+
+
+STEP 1 — HOST IT FREE ON GITHUB (you have an account)
+1. Put your sample PDFs into the "samples" folder first.
+2. On github.com: click the "+" (top-right) -> "New repository".
+   - Name it:  zenith-reader   |   set it to PUBLIC   |   click "Create repository".
+3. On the new repo page, click "uploading an existing file".
+   - Drag in EVERYTHING from this folder: index.html, the "lib" folder, manifest.json,
+     sw.js, icon-192.png, icon-512.png, icon.svg, and the "samples" folder.
+   - Click "Commit changes".
+4. Repo -> Settings -> Pages -> under "Branch" choose:  main  /  (root)  -> Save.
+5. Wait ~1 minute. Your site link appears:
+        https://YOUR-USERNAME.github.io/zenith-reader/
+   Open it once to check it loads.
+
+   * No-GitHub alternative: go to app.netlify.com/drop and drag this folder in.
+
+To add MORE samples later: open the repo -> "samples" folder -> "Add file" -> "Upload files".
+
+
+STEP 2 — SHARE A SAMPLE (look & feel + preview)
+Send the student this link (replace the file name with yours):
+   https://YOUR-USERNAME.github.io/zenith-reader/?file=samples/UPSC-History-Sample.pdf
+Then paste that link into ADMIN -> Batches -> "🎁 Sample Batches" so it's saved &
+shareable on WhatsApp with one tap.
+They open it -> see the sample inside your reader -> tap "Install app" to keep the icon.
+(Put your QR code + Google Form details on the LAST page of the sample, made in
+ Batches -> Notes -> "Make 15-page SAMPLE".)
+
+
+STEP 3 — AFTER THEY PAY (register + send paid notes)
+1. They pay by QR + fill your Google Form.
+2. In Zenith ADMIN -> Batches, add them to the main batch -> "Make notes"
+   (set Maximum mode + a password) -> you get their .zenlock file.
+3. Send that .zenlock FILE on WhatsApp. They open it in the installed Zenith Reader
+   by tapping "Open your notes" and typing the password.
+   (No need to host each student's file — you just send the file.)
+
+
+WHEN YOU ADD MORE SAMPLES LATER
+Add the PDF into the "samples" folder, then drag the folder onto Netlify again
+(it replaces the old version). Your link stays the same.
+
+NOTE: the "install as icon" and the sample links only work on the ONLINE address
+(https://...netlify.app). They do NOT work by double-clicking index.html on your PC.
