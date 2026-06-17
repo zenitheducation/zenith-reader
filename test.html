@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Zenith Test App</title>
+<style>
+  :root{
+    --navy:#0f2a4a;--navy2:#163a63;--gold:#d4a838;--gold-dark:#b8902a;
+    --bg:#f4f6f9;--card:#fff;--ink:#1b2733;--muted:#667085;--line:#e4e8ee;
+    --soft:#eef3fa;--good:#0f8a4d;--bad:#c0392b;--warn:#e08a1e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:18px 20px;text-align:center}
+  header h1{margin:0;font-size:22px}header h1 .g{color:var(--gold)}
+  header p{margin:4px 0 0;opacity:.85;font-size:13.5px}
+  .wrap{max-width:820px;margin:20px auto;padding:0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(16,40,70,.05)}
+  button{font-family:inherit}
+  .btn{padding:12px 18px;border:none;border-radius:10px;cursor:pointer;font-size:15px;font-weight:700}
+  .btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#2a1d00;box-shadow:0 3px 10px rgba(212,168,56,.3)}
+  .btn.navy{background:var(--navy);color:#fff}
+  .btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--navy)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btn:not(:disabled):hover{filter:brightness(1.04)}
+  label{display:block;font-size:13px;font-weight:700;margin:0 0 5px}
+  input,textarea,select{width:100%;padding:10px 11px;border:1.5px solid var(--line);border-radius:9px;font-size:14.5px;font-family:inherit;color:var(--ink)}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
+  textarea{resize:vertical;min-height:54px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:140px;margin-bottom:10px}
+  .muted{color:var(--muted);font-size:13px}
+
+  /* mode picker */
+  #pick{display:flex;gap:16px;flex-wrap:wrap}
+  #pick .opt{flex:1;min-width:240px;border:1.5px solid var(--line);border-radius:14px;padding:26px 20px;text-align:center;cursor:pointer;background:#fff;transition:.15s}
+  #pick .opt:hover{border-color:var(--gold);transform:translateY(-2px)}
+  #pick .opt .ic{font-size:40px}
+  #pick .opt h3{margin:10px 0 4px;font-size:18px;color:var(--navy)}
+
+  /* builder question */
+  .q{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;background:var(--soft)}
+  .q .qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .q .qno{font-weight:800;color:var(--gold-dark)}
+  .q .del{background:none;border:none;color:var(--bad);cursor:pointer;font-weight:700;font-size:13px}
+  .optline{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  .optline input[type=radio]{width:auto;flex:0 0 auto}
+  .optline .lt{font-weight:700;width:18px}
+
+  /* take: quiz */
+  .quizbar{display:flex;justify-content:space-between;align-items:center;background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;margin-bottom:14px;position:sticky;top:8px;z-index:5}
+  .timer{font-weight:800;font-size:18px;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:9px}
+  .timer.low{background:var(--bad)}
+  .palette{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+  .pdot{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-weight:700;font-size:13px}
+  .pdot.ans{background:var(--good);color:#fff;border-color:var(--good)}
+  .pdot.cur{outline:3px solid var(--gold)}
+  .pdot.rev{background:var(--warn);color:#fff;border-color:var(--warn)}
+  .choice{display:block;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:9px;cursor:pointer;background:#fff;font-size:15px}
+  .choice:hover{border-color:var(--gold)}
+  .choice.sel{border-color:var(--navy);background:var(--soft);font-weight:600}
+  .choice.correct{border-color:var(--good);background:#effbf3}
+  .choice.wrong{border-color:var(--bad);background:#fdeeee}
+
+  /* results */
+  .scorebig{font-size:46px;font-weight:800;color:var(--navy);text-align:center}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+  .stat{flex:1;min-width:110px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}
+  .stat .n{font-size:24px;font-weight:800}
+  .stat .l{font-size:12px;color:var(--muted)}
+  .topicrow{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;background:#fff}
+  .badge{padding:3px 9px;border-radius:20px;font-size:12px;font-weight:700;color:#fff}
+  .hide{display:none}
+  .pill{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:3px 11px;font-size:12.5px;margin:2px}
+</style>
+</head>
+<body>
+<button onclick="if(history.length>1){history.back()}else{location.href='index.html'}" title="Go back to notes" style="position:fixed;top:10px;left:10px;z-index:100;background:rgba(255,255,255,.94);color:#0f2a4a;border:1.5px solid #0f2a4a;border-radius:8px;padding:6px 11px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)">← Back to notes</button>
+<header>
+  <h1><span class="g">Zenith</span> Test App</h1>
+  <p>Make practice tests and take them — instant scores, weak-topic report.</p>
+</header>
+
+<div class="wrap">
+
+  <!-- MODE PICKER -->
+  <div id="pick">
+    <div class="opt" id="goBuild">
+      <div class="ic">✏️</div><h3>Make a Test</h3>
+      <div class="muted">For teachers — create questions &amp; save a test file to share.</div>
+    </div>
+    <div class="opt" id="goTake">
+      <div class="ic">🎓</div><h3>Take a Test</h3>
+      <div class="muted">For students — open a test file and attempt it.</div>
+    </div>
+    <div class="opt" id="goBoard">
+      <div class="ic">🏆</div><h3>Leaderboard</h3>
+      <div class="muted">For teachers — load students' result files and rank them.</div>
+    </div>
+  </div>
+
+  <!-- ============ BUILDER ============ -->
+  <div id="build" class="hide">
+    <div class="card">
+      <button class="btn ghost" id="bBack" style="margin-bottom:14px">‹ Back</button>
+      <div class="row">
+        <div style="flex:2"><label>Test title</label><input id="tTitle" placeholder="e.g. History — Unit 1 Practice" /></div>
+      </div>
+      <div class="row">
+        <div><label>Time limit (minutes, 0 = no limit)</label><input id="tTime" type="number" value="0" min="0" /></div>
+        <div><label>Negative marking (per wrong answer)</label>
+          <select id="tNeg"><option value="0">No negative marking</option><option value="0.25">−0.25</option><option value="0.33">−0.33</option><option value="0.5">−0.5</option><option value="1">−1</option></select>
+        </div>
+        <div><label>Shuffle questions?</label><select id="tShuffle"><option value="no">No</option><option value="yes">Yes</option></select></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <details id="bulkBox">
+        <summary style="cursor:pointer;font-weight:700;color:var(--navy)">📋 Paste many questions at once (fast way)</summary>
+        <div class="muted" style="margin:8px 0">Separate each question with a blank line. Mark the correct option with <b>*</b> at its end, OR add an <b>Ans: B</b> line. <b>Topic:</b> and <b>Exp:</b> lines are optional.</div>
+        <textarea id="bulkText" style="min-height:150px;font-family:Consolas,monospace;font-size:13px" placeholder="Who was the first President of India?
+A) Rajendra Prasad*
+B) Jawaharlal Nehru
+C) Sardar Patel
+D) Mahatma Gandhi
+Topic: Polity
+
+The Tropic of Cancer does NOT pass through which state?
+A) Rajasthan
+B) Bihar
+C) Odisha
+D) Gujarat
+Ans: C
+Exp: It passes through 8 Indian states."></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn navy" id="bulkAdd">➕ Add pasted questions</button>
+          <button class="btn ghost" id="wordUp">📄 Upload Word file (.docx)</button>
+          <input type="file" id="wordFile" accept=".docx" class="hide">
+        </div>
+        <div class="muted" style="margin-top:8px">Word file = the <b>same format</b>: each question with its A) B) C) D) options on separate lines, and a <b>blank line</b> between questions. Hindi questions work too.</div>
+      </details>
+    </div>
+
+    <div id="qList"></div>
+
+    <div class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button class="btn navy" id="addQ">➕ Add question</button>
+      <span class="sp" style="flex:1"></span>
+      <button class="btn ghost" id="loadEdit">📂 Open saved test to edit</button>
+      <button class="btn ghost" id="saveJson">💾 Save (edit later)</button>
+      <button class="btn gold" id="makeTest">🎓 Save Test File for students</button>
+      <input type="file" id="editFile" accept=".zentest,.json,application/json" class="hide" />
+    </div>
+    <div class="muted" style="text-align:center">Students open this file in the same Test App and click “Take a Test”.</div>
+  </div>
+
+  <!-- ============ TAKER ============ -->
+  <div id="take" class="hide">
+    <!-- load -->
+    <div id="loadView" class="card" style="text-align:center">
+      <button class="btn ghost" id="tBack" style="float:left">‹ Back</button>
+      <div style="font-size:40px">🎓</div>
+      <h3 style="margin:6px 0">Open your test file</h3>
+      <p class="muted">Pick the test file your teacher sent you (ends in .zentest)</p>
+      <button class="btn gold" id="pickTest">📂 Choose test file</button>
+      <input type="file" id="testFile" accept=".zentest,.json,application/json" class="hide" />
+    </div>
+
+    <!-- intro -->
+    <div id="introView" class="card hide" style="text-align:center">
+      <h2 id="iTitle" style="margin:0 0 6px"></h2>
+      <div style="margin:14px 0">
+        <span class="pill" id="iCount"></span>
+        <span class="pill" id="iTime"></span>
+        <span class="pill" id="iNeg"></span>
+      </div>
+      <div style="max-width:320px;margin:0 auto 14px;text-align:left">
+        <label>Your name</label>
+        <input id="iName" placeholder="Type your name for the score sheet" />
+      </div>
+      <p class="muted">Answer all questions. You can mark questions for review and come back. Click Submit when done.</p>
+      <button class="btn gold" id="startTest">Start Test ▶</button>
+      <button class="btn ghost hide" id="resumeTest" style="margin-top:8px">⏸️ Resume where you left off</button>
+    </div>
+
+    <!-- quiz -->
+    <div id="quizView" class="hide">
+      <div class="quizbar">
+        <div>Question <b id="qCur">1</b> / <span id="qTotal">1</span></div>
+        <div class="timer" id="timer">--:--</div>
+      </div>
+      <div class="card">
+        <div id="qText" style="font-size:16.5px;font-weight:600;margin-bottom:14px"></div>
+        <div id="choices"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn ghost" id="qPrev">‹ Previous</button>
+          <button class="btn ghost" id="qMark">🚩 Mark for review</button>
+          <button class="btn ghost" id="qClear">Clear answer</button>
+          <span style="flex:1"></span>
+          <button class="btn navy" id="qNext">Next ›</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="muted" style="margin-bottom:6px">Question map (click to jump):</div>
+        <div class="palette" id="palette"></div>
+        <button class="btn gold" id="submitTest" style="margin-top:14px;width:100%">✅ Submit Test</button>
+      </div>
+    </div>
+
+    <!-- results -->
+    <div id="resultView" class="hide">
+      <div class="card">
+        <h2 style="text-align:center;margin:0 0 4px" id="rTitle"></h2>
+        <div class="scorebig" id="rScore"></div>
+        <div style="text-align:center" class="muted" id="rPct"></div>
+        <div class="stats">
+          <div class="stat"><div class="n" style="color:var(--good)" id="rCorrect">0</div><div class="l">Correct</div></div>
+          <div class="stat"><div class="n" style="color:var(--bad)" id="rWrong">0</div><div class="l">Wrong</div></div>
+          <div class="stat"><div class="n" style="color:var(--muted)" id="rSkip">0</div><div class="l">Skipped</div></div>
+        </div>
+      </div>
+      <div class="card" id="topicCard">
+        <h3 style="margin:0 0 10px">📊 Topic-wise performance</h3>
+        <div id="topicList"></div>
+        <div id="weakNote" class="muted" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 10px">📋 Review answers</h3>
+        <div id="reviewList"></div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="muted" style="margin-bottom:10px">Send your score to your teacher for the leaderboard:</div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn wa" id="shareScore" style="background:#25a366;color:#fff">📲 Share my score (WhatsApp)</button>
+          <button class="btn ghost" id="saveScore">💾 Save my result file</button>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+          <button class="btn gold" id="retake">🔄 Retake</button>
+          <button class="btn ghost" id="newTest">📂 Open another test</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- leaderboard -->
+    <div id="boardView" class="hide">
+      <div class="card" style="text-align:center">
+        <button class="btn ghost" id="bdBack" style="float:left">‹ Back</button>
+        <div style="font-size:40px">🏆</div>
+        <h3 style="margin:6px 0">Leaderboard</h3>
+        <p class="muted">Load the result files (.zscore) your students sent you. You can pick many at once.</p>
+        <button class="btn gold" id="pickScores">📂 Load result files</button>
+        <input type="file" id="scoreFiles" accept=".zscore,.json,application/json" multiple class="hide" />
+        <button class="btn ghost" id="clearBoard" style="margin-left:8px">Clear</button>
+      </div>
+      <div class="card hide" id="boardCard">
+        <h3 style="margin:0 0 10px" id="boardTitle">Rankings</h3>
+        <div id="boardList"></div>
+        <button class="btn ghost" id="boardCsv" style="margin-top:12px">⬇ Export to Excel (CSV)</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="jszip.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+  function show(el,on){el.classList[on?'remove':'add']('hide');}
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+  // ---------------- mode switching ----------------
+  $('goBuild').onclick=function(){ $('pick').classList.add('hide'); show($('build'),true); if(!builderQs.length) addQuestion(); };
+  $('goTake').onclick=function(){ $('pick').classList.add('hide'); show($('take'),true); show($('boardView'),false); show($('loadView'),true); };
+  $('goBoard').onclick=function(){ $('pick').classList.add('hide'); show($('take'),true); show($('loadView'),false); show($('introView'),false); show($('quizView'),false); show($('resultView'),false); show($('boardView'),true); };
+  $('bBack').onclick=$('tBack').onclick=$('bdBack').onclick=function(){ location.reload(); };
+  // In the Student app (opened with ?role=student) hide the teacher-only options
+  try{ if(new URLSearchParams(location.search).get('role')==='student'){ ['goBuild','goBoard'].forEach(function(id){ var el=$(id); if(el) el.style.display='none'; }); } }catch(e){}
+
+  /* ===================== BUILDER ===================== */
+  var builderQs=[];
+  function addQuestion(data){
+    builderQs.push(data||{q:'',opts:['','','',''],correct:0,topic:'',exp:''});
+    renderBuilder();
+  }
+  function renderBuilder(){
+    var box=$('qList'); box.innerHTML='';
+    builderQs.forEach(function(item,i){
+      var d=document.createElement('div'); d.className='q card'; d.style.background='var(--soft)';
+      var letters=['A','B','C','D'];
+      var optsHtml='';
+      for(var k=0;k<4;k++){
+        optsHtml+='<div class="optline"><input type="radio" name="correct'+i+'" '+(item.correct===k?'checked':'')+' data-q="'+i+'" data-k="'+k+'"><span class="lt">'+letters[k]+'</span><input type="text" placeholder="Option '+letters[k]+'" value="'+esc(item.opts[k])+'" data-opt="'+i+'" data-k="'+k+'"></div>';
+      }
+      d.innerHTML=
+        '<div class="qhead"><span class="qno">Question '+(i+1)+'</span><button class="del" data-del="'+i+'">✕ remove</button></div>'+
+        '<textarea placeholder="Type the question here…" data-qtext="'+i+'">'+esc(item.q)+'</textarea>'+
+        '<div style="margin:10px 0 4px" class="muted">Tick the correct option:</div>'+optsHtml+
+        '<div class="row" style="margin-top:8px"><div><label>Topic (optional)</label><input type="text" placeholder="e.g. Mughal Empire" value="'+esc(item.topic)+'" data-topic="'+i+'"></div>'+
+        '<div><label>Explanation (optional)</label><input type="text" placeholder="Shown after the test" value="'+esc(item.exp)+'" data-exp="'+i+'"></div></div>';
+      box.appendChild(d);
+    });
+    // bind
+    box.querySelectorAll('[data-qtext]').forEach(function(el){el.oninput=function(){builderQs[+el.dataset.qtext].q=el.value;};});
+    box.querySelectorAll('[data-opt]').forEach(function(el){el.oninput=function(){builderQs[+el.dataset.opt].opts[+el.dataset.k]=el.value;};});
+    box.querySelectorAll('[data-q]').forEach(function(el){el.onchange=function(){builderQs[+el.dataset.q].correct=+el.dataset.k;};});
+    box.querySelectorAll('[data-topic]').forEach(function(el){el.oninput=function(){builderQs[+el.dataset.topic].topic=el.value;};});
+    box.querySelectorAll('[data-exp]').forEach(function(el){el.oninput=function(){builderQs[+el.dataset.exp].exp=el.value;};});
+    box.querySelectorAll('[data-del]').forEach(function(el){el.onclick=function(){builderQs.splice(+el.dataset.del,1); if(!builderQs.length) addQuestion(); else renderBuilder();};});
+  }
+  $('addQ').onclick=function(){ addQuestion(); window.scrollTo(0,document.body.scrollHeight); };
+
+  function parseQuestions(text){
+    var blocks=text.split(/\n\s*\n/), out=[];
+    blocks.forEach(function(block){
+      var lines=block.split('\n').map(function(l){return l.trim();}).filter(Boolean);
+      if(!lines.length) return;
+      var q='', opts=[], correct=0, topic='', exp='', haveQ=false;
+      lines.forEach(function(ln){
+        var mOpt=ln.match(/^([A-Fa-f])[\)\.\:]\s*(.+)$/);
+        var mAns=ln.match(/^(?:ans|answer|correct)\s*[:\-]\s*([A-Fa-f]|[1-6])/i);
+        var mTopic=ln.match(/^topic\s*[:\-]\s*(.+)$/i);
+        var mExp=ln.match(/^(?:exp|explanation)\s*[:\-]\s*(.+)$/i);
+        var mQ=ln.match(/^(?:q|question)\s*[:\-]\s*(.+)$/i);
+        if(mAns){ var a=mAns[1].toUpperCase(); correct=/[1-6]/.test(a)?(parseInt(a,10)-1):(a.charCodeAt(0)-65); }
+        else if(mTopic){ topic=mTopic[1]; }
+        else if(mExp){ exp=mExp[1]; }
+        else if(mOpt){ var star=/\*\s*$/.test(ln); var txt=mOpt[2].replace(/\s*\*\s*$/,'').trim(); if(star) correct=opts.length; opts.push(txt); }
+        else if(mQ){ q=mQ[1]; haveQ=true; }
+        else if(!haveQ){ q=ln; haveQ=true; }
+        else { q+=' '+ln; }
+      });
+      while(opts.length<4) opts.push('');
+      if(q && opts.filter(function(o){return o.trim();}).length>=2){
+        out.push({ q:q, opts:opts.slice(0,4), correct:Math.max(0,Math.min(3,correct)), topic:topic, exp:exp });
+      }
+    });
+    return out;
+  }
+  function addParsed(qs, source){
+    if(!qs.length){ alert('Could not read any questions from the '+source+'. Check the format: a question line, then A) B) C) D) options, a blank line between questions, and mark the answer with * or an "Ans:" line.'); return; }
+    qs.forEach(function(o){ builderQs.push(o); });
+    renderBuilder(); $('bulkBox').open=false;
+    alert(qs.length+' question(s) added from the '+source+'. Review them below, then save your test.');
+  }
+  $('bulkAdd').onclick=function(){
+    var text=$('bulkText').value;
+    if(!text.trim()){ alert('Paste some questions first.'); return; }
+    addParsed(parseQuestions(text), 'pasted text'); $('bulkText').value='';
+  };
+  $('wordUp').onclick=function(){ if(typeof JSZip==='undefined'){ alert('Reading Word files needs the "lib" folder next to this file.'); return; } $('wordFile').click(); };
+  $('wordFile').onchange=function(e){
+    var f=e.target.files[0]; if(!f){ return; }
+    var fr=new FileReader();
+    fr.onload=function(){
+      JSZip.loadAsync(fr.result).then(function(zip){
+        var doc=zip.file('word/document.xml');
+        if(!doc){ alert('That does not look like a Word .docx file.'); return null; }
+        return doc.async('string');
+      }).then(function(xml){
+        if(!xml) return;
+        var text=xml.replace(/<w:tab\/?>/g,' ').replace(/<\/w:p>/g,'\n').replace(/<w:p\/>/g,'\n').replace(/<[^>]+>/g,'');
+        text=text.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#x2019;/g,"'").replace(/&#x2018;/g,"'").replace(/&#x201C;/g,'"').replace(/&#x201D;/g,'"').replace(/&#\d+;/g,' ');
+        addParsed(parseQuestions(text), 'Word file');
+      }).catch(function(){ alert('Could not read that Word file. Please make sure it is a .docx and try again.'); });
+      $('wordFile').value='';
+    };
+    fr.readAsArrayBuffer(f);
+  };
+
+  function collectTest(){
+    var t={ title:($('tTitle').value||'Untitled Test').trim(),
+      time:Math.max(0,parseInt($('tTime').value,10)||0),
+      neg:parseFloat($('tNeg').value)||0,
+      shuffle:$('tShuffle').value==='yes',
+      questions:[] };
+    for(var i=0;i<builderQs.length;i++){
+      var q=builderQs[i];
+      if(!q.q.trim()){ alert('Question '+(i+1)+' is empty. Please fill it or remove it.'); return null; }
+      var filled=q.opts.filter(function(o){return o.trim();});
+      if(filled.length<2){ alert('Question '+(i+1)+' needs at least 2 options.'); return null; }
+      t.questions.push({q:q.q.trim(),opts:q.opts.slice(),correct:q.correct,topic:(q.topic||'').trim()||'General',exp:(q.exp||'').trim()});
+    }
+    if(!t.questions.length){ alert('Add at least one question.'); return null; }
+    return t;
+  }
+  function download(obj,name){
+    var blob=new Blob([JSON.stringify(obj)],{type:'application/json'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click();
+  }
+  function safeName(s){ return (s||'test').replace(/[\\/:*?"<>|]/g,'').trim().slice(0,50)||'test'; }
+  // scramble the test so students can't read the answers in a text editor
+  var XKEY='ZenithExamLock7x';
+  function lockTest(obj){
+    var bytes=new TextEncoder().encode(JSON.stringify(obj));
+    var key=new TextEncoder().encode(XKEY);
+    for(var i=0;i<bytes.length;i++){ bytes[i]^=key[i%key.length]; }
+    var bin=''; for(var i=0;i<bytes.length;i+=0x8000){ bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000)); }
+    return { app:'zenith-test', v:2, enc: btoa(bin) };
+  }
+  function unlockTest(pkg){
+    var bin=atob(pkg.enc), bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++){ bytes[i]=bin.charCodeAt(i); }
+    var key=new TextEncoder().encode(XKEY);
+    for(var i=0;i<bytes.length;i++){ bytes[i]^=key[i%key.length]; }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  $('saveJson').onclick=function(){ var t=collectTest(); if(t) download(lockTest(t), safeName(t.title)+'.zentest'); };
+  $('makeTest').onclick=function(){ var t=collectTest(); if(t){ download(lockTest(t), safeName(t.title)+'.zentest'); alert('Saved! Send this file to your students. They open it in this Test App and click “Take a Test”.'); } };
+  $('loadEdit').onclick=function(){ $('editFile').click(); };
+  $('editFile').onchange=function(e){ readJson(e.target.files[0], function(t){ fillBuilder(t); }); };
+  function fillBuilder(t){
+    $('tTitle').value=t.title||''; $('tTime').value=t.time||0;
+    $('tNeg').value=String(t.neg||0); $('tShuffle').value=t.shuffle?'yes':'no';
+    builderQs=(t.questions||[]).map(function(q){ var o=(q.opts||['','','','']).slice(); while(o.length<4)o.push(''); return {q:q.q||'',opts:o,correct:q.correct||0,topic:q.topic||'',exp:q.exp||''}; });
+    if(!builderQs.length) addQuestion(); else renderBuilder();
+  }
+  function readJson(file,cb){
+    if(!file) return;
+    var fr=new FileReader();
+    fr.onload=function(){ try{ var t=JSON.parse(fr.result); if(t && t.enc){ t=unlockTest(t); } if(!t.questions||!t.questions.length){alert('This file has no questions.');return;} cb(t); }catch(e){ alert('Sorry, this is not a valid Zenith test file.'); } };
+    fr.readAsText(file);
+  }
+
+  /* ===================== TAKER ===================== */
+  var test=null, order=[], answers=[], marked=[], cur=0, timeLeft=0, timerId=null;
+  var studentName='', lastResult=null;
+  // ---- auto-save progress so a refresh/close never wipes answers ----
+  function progKey(){ return 'ztest-progress-'+(test?test.title:''); }
+  function saveProgress(){ try{ localStorage.setItem(progKey(), JSON.stringify({order:order,answers:answers,marked:marked,cur:cur,timeLeft:timeLeft,name:studentName})); }catch(e){} }
+  function loadProgress(){ try{ return JSON.parse(localStorage.getItem(progKey())); }catch(e){ return null; } }
+  function clearProgress(){ try{ localStorage.removeItem(progKey()); }catch(e){} }
+
+  $('pickTest').onclick=function(){ $('testFile').click(); };
+  $('testFile').onchange=function(e){ readJson(e.target.files[0], startIntro); };
+
+  function startIntro(t){
+    test=t;
+    show($('loadView'),false); show($('introView'),true);
+    $('iTitle').textContent=t.title;
+    $('iCount').textContent=t.questions.length+' questions';
+    $('iTime').textContent=t.time>0?(t.time+' min'):'No time limit';
+    $('iNeg').textContent=t.neg>0?('−'+t.neg+' per wrong'):'No negative marking';
+    var saved=loadProgress();
+    show($('resumeTest'), !!(saved && saved.answers && saved.answers.length));
+  }
+  $('resumeTest').onclick=function(){
+    var saved=loadProgress(); if(!saved || !saved.order || !saved.order.length){ show($('resumeTest'),false); return; }
+    studentName=($('iName').value||'').trim()||saved.name||'Student';
+    order=saved.order; answers=saved.answers; marked=saved.marked||order.map(function(){return false;});
+    cur=saved.cur||0; timeLeft=saved.timeLeft||0;
+    show($('introView'),false); show($('quizView'),true);
+    $('qTotal').textContent=order.length; buildPalette(); renderQ();
+    if(test.time>0){ if(timeLeft>0){ tick(); timerId=setInterval(tick,1000); } else { finish(); } } else { $('timer').textContent='∞'; }
+  };
+  $('startTest').onclick=function(){
+    studentName=($('iName').value||'').trim();
+    if(!studentName){ if(!confirm('No name entered. Your score sheet will say "Student". Continue?')) return; studentName='Student'; }
+    clearProgress();
+    order=test.questions.map(function(_,i){return i;});
+    if(test.shuffle){ for(var i=order.length-1;i>0;i--){ var j=Math.floor((i+1)*Math.random()); var tmp=order[i];order[i]=order[j];order[j]=tmp; } }
+    answers=order.map(function(){return -1;}); marked=order.map(function(){return false;}); cur=0;
+    show($('introView'),false); show($('quizView'),true);
+    $('qTotal').textContent=order.length;
+    buildPalette(); renderQ();
+    if(test.time>0){ timeLeft=test.time*60; tick(); timerId=setInterval(tick,1000); } else { $('timer').textContent='∞'; }
+  };
+  // tiny deterministic-ish shuffle seed (no Math.random dependency issues)
+  var seed=1; function pseudo(){ seed=(seed*9301+49297)%233280; return seed/233280; }
+
+  function tick(){
+    if(timeLeft<=0){ finish(); return; }
+    timeLeft--;
+    var m=Math.floor(timeLeft/60), s=timeLeft%60;
+    $('timer').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+    $('timer').classList.toggle('low', timeLeft<=30);
+    if(timeLeft%5===0) saveProgress();
+    if(timeLeft<=0){ clearInterval(timerId); finish(); }
+  }
+  function buildPalette(){
+    var p=$('palette'); p.innerHTML='';
+    order.forEach(function(_,i){
+      var b=document.createElement('button'); b.className='pdot'; b.textContent=i+1;
+      b.onclick=function(){ cur=i; renderQ(); };
+      p.appendChild(b);
+    });
+  }
+  function updatePalette(){
+    var dots=$('palette').children;
+    for(var i=0;i<dots.length;i++){
+      dots[i].className='pdot'+(answers[i]>=0?' ans':'')+(marked[i]?' rev':'')+(i===cur?' cur':'');
+    }
+  }
+  function renderQ(){
+    var qi=order[cur], q=test.questions[qi];
+    $('qCur').textContent=cur+1;
+    $('qText').innerHTML=esc(q.q);
+    var letters=['A','B','C','D','E','F'];
+    var c=$('choices'); c.innerHTML='';
+    q.opts.forEach(function(opt,k){
+      if(!opt.trim()) return;
+      var d=document.createElement('div');
+      d.className='choice'+(answers[cur]===k?' sel':'');
+      d.innerHTML='<b>'+letters[k]+'.</b> '+esc(opt);
+      d.onclick=function(){ answers[cur]=k; renderQ(); updatePalette(); };
+      c.appendChild(d);
+    });
+    updatePalette();
+    saveProgress();
+  }
+  $('qPrev').onclick=function(){ if(cur>0){cur--;renderQ();} };
+  $('qNext').onclick=function(){ if(cur<order.length-1){cur++;renderQ();} };
+  $('qMark').onclick=function(){ marked[cur]=!marked[cur]; updatePalette(); };
+  $('qClear').onclick=function(){ answers[cur]=-1; renderQ(); };
+  $('submitTest').onclick=function(){
+    var un=answers.filter(function(a){return a<0;}).length;
+    if(un>0 && !confirm(un+' question(s) not answered. Submit anyway?')) return;
+    finish();
+  };
+
+  function finish(){
+    if(timerId){ clearInterval(timerId); timerId=null; }
+    clearProgress();
+    var correct=0,wrong=0,skip=0, byTopic={};
+    order.forEach(function(qi,idx){
+      var q=test.questions[qi], a=answers[idx];
+      var topic=q.topic||'General';
+      if(!byTopic[topic]) byTopic[topic]={c:0,t:0};
+      byTopic[topic].t++;
+      if(a<0){ skip++; }
+      else if(a===q.correct){ correct++; byTopic[topic].c++; }
+      else { wrong++; }
+    });
+    var score=correct - wrong*(test.neg||0);
+    score=Math.round(score*100)/100;
+    var maxScore=order.length;
+    var pct=Math.round((correct/order.length)*100);
+
+    lastResult={ app:'zenith-score', name:studentName||'Student', test:test.title,
+      score:score, max:maxScore, pct:pct, correct:correct, wrong:wrong, skip:skip,
+      date:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) };
+
+    show($('quizView'),false); show($('resultView'),true);
+    window.scrollTo(0,0);
+    $('rTitle').textContent=test.title;
+    $('rScore').textContent=score+' / '+maxScore;
+    $('rPct').textContent=pct+'% correct'+(test.neg>0?'  (score after negative marking)':'');
+    $('rCorrect').textContent=correct; $('rWrong').textContent=wrong; $('rSkip').textContent=skip;
+
+    // topics
+    var tl=$('topicList'); tl.innerHTML=''; var weak=[];
+    Object.keys(byTopic).forEach(function(tp){
+      var o=byTopic[tp], acc=Math.round(o.c/o.t*100);
+      var color= acc>=70?'var(--good)': acc>=40?'var(--warn)':'var(--bad)';
+      if(acc<50) weak.push(tp);
+      var row=document.createElement('div'); row.className='topicrow';
+      row.innerHTML='<span><b>'+esc(tp)+'</b> <span class="muted">('+o.c+'/'+o.t+')</span></span><span class="badge" style="background:'+color+'">'+acc+'%</span>';
+      tl.appendChild(row);
+    });
+    $('weakNote').innerHTML = weak.length ? '⚠️ <b>Revise these topics:</b> '+weak.map(esc).join(', ') : '✅ Great balance across topics!';
+
+    // review
+    var rv=$('reviewList'); rv.innerHTML='';
+    var letters=['A','B','C','D','E','F'];
+    order.forEach(function(qi,idx){
+      var q=test.questions[qi], a=answers[idx];
+      var d=document.createElement('div'); d.className='q'; d.style.background='#fff';
+      var optsHtml='';
+      q.opts.forEach(function(opt,k){
+        if(!opt.trim()) return;
+        var cls=''; if(k===q.correct) cls=' correct'; else if(k===a) cls=' wrong';
+        optsHtml+='<div class="choice'+cls+'" style="cursor:default"><b>'+letters[k]+'.</b> '+esc(opt)+(k===q.correct?'  ✓':(k===a?'  ✗ (your answer)':''))+'</div>';
+      });
+      var status= a<0?'<span class="badge" style="background:var(--muted)">Skipped</span>': (a===q.correct?'<span class="badge" style="background:var(--good)">Correct</span>':'<span class="badge" style="background:var(--bad)">Wrong</span>');
+      d.innerHTML='<div class="qhead"><span class="qno">Q'+(idx+1)+' · '+esc(q.topic||'General')+'</span>'+status+'</div>'+
+        '<div style="font-weight:600;margin-bottom:8px">'+esc(q.q)+'</div>'+optsHtml+
+        (q.exp?'<div class="muted" style="margin-top:8px">💡 '+esc(q.exp)+'</div>':'');
+      rv.appendChild(d);
+    });
+  }
+  $('retake').onclick=function(){ show($('resultView'),false); startIntro(test); };
+  $('newTest').onclick=function(){ show($('resultView'),false); show($('introView'),false); show($('loadView'),true); };
+
+  // ----- share / save score -----
+  $('shareScore').onclick=function(){
+    if(!lastResult) return;
+    var msg='🏆 My test result\n'+lastResult.name+'\nTest: '+lastResult.test+'\nScore: '+lastResult.score+'/'+lastResult.max+' ('+lastResult.pct+'%)\nDate: '+lastResult.date;
+    window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+  };
+  $('saveScore').onclick=function(){
+    if(!lastResult) return;
+    var blob=new Blob([JSON.stringify(lastResult)],{type:'application/json'});
+    var nm=(lastResult.name+' - '+lastResult.test).replace(/[\\/:*?"<>|]/g,'').slice(0,60);
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nm+'.zscore'; a.click();
+  };
+
+  /* ===================== LEADERBOARD ===================== */
+  var board=[];
+  $('pickScores').onclick=function(){ $('scoreFiles').click(); };
+  $('scoreFiles').onchange=function(e){
+    var files=Array.prototype.slice.call(e.target.files||[]); if(!files.length) return;
+    var pending=files.length;
+    files.forEach(function(f){
+      var fr=new FileReader();
+      fr.onload=function(){ try{ var r=JSON.parse(fr.result); if(r&&r.app==='zenith-score'){ board.push(r); } }catch(err){} if(--pending===0) renderBoard(); };
+      fr.onerror=function(){ if(--pending===0) renderBoard(); };
+      fr.readAsText(f);
+    });
+  };
+  $('clearBoard').onclick=function(){ board=[]; renderBoard(); };
+  function renderBoard(){
+    show($('boardCard'), board.length>0);
+    if(!board.length){ return; }
+    board.sort(function(a,b){ return (b.score-a.score) || (b.pct-a.pct); });
+    var html='<div class="topicrow" style="font-weight:700;background:var(--soft)"><span>Rank &amp; Student</span><span>Score</span></div>';
+    board.forEach(function(r,i){
+      var medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.';
+      html+='<div class="topicrow"><span><b>'+medal+'</b> '+esc(r.name)+' <span class="muted">· '+esc(r.test)+' · '+esc(r.date)+'</span></span>'+
+            '<span class="badge" style="background:var(--navy)">'+r.score+'/'+r.max+' ('+r.pct+'%)</span></div>';
+    });
+    $('boardList').innerHTML=html;
+    $('boardTitle').textContent='Rankings ('+board.length+' students)';
+  }
+  $('boardCsv').onclick=function(){
+    if(!board.length) return;
+    var rows=[['Rank','Name','Test','Score','Max','Percent','Correct','Wrong','Skipped','Date']];
+    board.forEach(function(r,i){ rows.push([i+1,r.name,r.test,r.score,r.max,r.pct,r.correct,r.wrong,r.skip,r.date]); });
+    var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+    var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='Leaderboard.csv'; a.click();
+  };
+
+  // ----- auto-load a test straight from a link (?test=samples/NAME.zentest) -----
+  // so a sample batch link can open the interactive test with one tap (no file picking).
+  (function(){
+    var testUrl=new URLSearchParams(location.search).get('test');
+    if(!testUrl) return;
+    // this is the student experience: hide the teacher-only options
+    ['goBuild','goBoard'].forEach(function(id){ var el=$(id); if(el) el.style.display='none'; });
+    fetch(testUrl).then(function(r){ if(!r.ok) throw new Error('not found'); return r.text(); }).then(function(txt){
+      var t=JSON.parse(txt); if(t && t.enc){ t=unlockTest(t); }
+      if(!t.questions || !t.questions.length){ alert('This test has no questions yet.'); return; }
+      $('pick').classList.add('hide'); show($('take'),true); show($('boardView'),false); show($('loadView'),false);
+      startIntro(t);
+    }).catch(function(){ alert('Sorry — could not load this test. Please check your internet, or ask Zenith for a fresh link.'); });
+  })();
+
+})();
+</script>
+</body>
+</html>

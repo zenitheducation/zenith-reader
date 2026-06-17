@@ -1,6 +1,6 @@
 /* Zenith Reader — service worker (makes it installable + the app works offline after first open) */
-const CACHE = 'zenith-reader-v1';
-const SHELL = ['./', './index.html', './pdf.min.js', './pdf.worker.min.js', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'zenith-reader-v2';
+const SHELL = ['./', './index.html', './test.html', './pdf.min.js', './pdf.worker.min.js', './jszip.min.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

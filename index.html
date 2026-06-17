@@ -94,6 +94,7 @@
 <body>
 
 <button id="installBtn" style="display:none;position:fixed;top:10px;right:10px;z-index:101;background:#25a366;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)">📲 Install app</button>
+<button id="takeTestBtn" style="display:none;position:fixed;bottom:20px;right:20px;z-index:150;background:#0f7a3d;color:#fff;border:none;border-radius:24px;padding:12px 20px;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)">📝 Take the sample test</button>
 
 <!-- OPEN SCREEN -->
 <div id="open">
@@ -627,10 +628,22 @@
       else { startPdf(new Uint8Array(content), fname.replace(/\.pdf$/i,'')); }
     }).catch(function(){ openScreen.style.display='block'; });
   }
+  // ----- a "sample batch" link (?batch=NAME) opens NAME.pdf AND shows a Take-Test button for NAME.zentest -----
+  function openBatch(name){
+    try{ localStorage.setItem('zenith-last-batch', name); localStorage.removeItem('zenith-last-file'); }catch(e){}
+    var tb=document.getElementById('takeTestBtn');
+    if(tb){ tb.style.display='block'; tb.onclick=function(){ location.href='test.html?test='+encodeURIComponent('samples/'+name+'.zentest'); }; }
+    loadFromUrl('samples/'+encodeURIComponent(name)+'.pdf');
+  }
   var fileParam=new URLSearchParams(location.search).get('file');
-  var lastFile=null; try{ lastFile=localStorage.getItem('zenith-last-file'); }catch(e){}
-  if(fileParam){ openScreen.style.display='none'; loadFromUrl(fileParam); }
-  else if(lastFile){ openScreen.style.display='none'; loadFromUrl(lastFile); }   // reopen the app icon → your last notes (works offline once cached)
+  var batchParam=new URLSearchParams(location.search).get('batch');
+  var lastFile=null, lastBatch=null;
+  try{ lastFile=localStorage.getItem('zenith-last-file'); }catch(e){}
+  try{ lastBatch=localStorage.getItem('zenith-last-batch'); }catch(e){}
+  if(batchParam){ openScreen.style.display='none'; openBatch(batchParam); }
+  else if(fileParam){ openScreen.style.display='none'; try{localStorage.removeItem('zenith-last-batch');}catch(e){} loadFromUrl(fileParam); }
+  else if(lastBatch){ openScreen.style.display='none'; openBatch(lastBatch); }   // reopen icon → last sample batch (notes + test)
+  else if(lastFile){ openScreen.style.display='none'; loadFromUrl(lastFile); }    // reopen icon → your last notes (works offline once cached)
 })();
 </script>
 <script>
